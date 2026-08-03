@@ -18,9 +18,23 @@ namespace LibraryManagementAPI.Repositories
                 );
         }
 
-        public Task<List<Book>> GetAllAsync()
+        public async Task<List<Book>> GetAllAsync()
         {
-            throw new NotImplementedException();
+            if (!File.Exists(_filepath))
+            {
+                return new List<Book>();
+            }
+
+            string json = await File.ReadAllTextAsync( _filepath );
+
+            if (string.IsNullOrEmpty(json))
+            {
+                return new List<Book>();
+            }
+
+            List<Book>? books = JsonSerializer.Deserialize<List<Book>>(json);
+
+            return books ?? new List<Book>();
         }
 
         public Task<Book?> GetByIdAsync(int id)
