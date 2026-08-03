@@ -37,9 +37,11 @@ namespace LibraryManagementAPI.Repositories
             return books ?? new List<Book>();
         }
 
-        public Task<Book?> GetByIdAsync(int id)
+        public async Task<Book?> GetByIdAsync(int id)
         {
-            throw new NotImplementedException();
+            List<Book> books = await GetAllAsync();
+
+            return books.FirstOrDefault(book => book.Id == id);
         }
 
         public Task<Book> AddAsync(Book book)
