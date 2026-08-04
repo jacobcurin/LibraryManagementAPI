@@ -44,9 +44,29 @@ namespace LibraryManagementAPI.Repositories
             return books.FirstOrDefault(book => book.Id == id);
         }
 
-        public Task<Book> AddAsync(Book book)
+        public async Task<Book> AddAsync(Book book)
         {
-            throw new NotImplementedException();
+            List<Book> books = await GetAllAsync();
+
+            book.Id = books.Count == 0
+                ? 1
+                : books.Max(b => b.Id) + 1;
+            book.Available = book.Stock > 0;
+            book.CreateAt = DateTime.UtcNow;
+
+            books.Add(book);
+
+            string json = JsonSerializer.Serialize(
+                books,
+                new JsonSerializerOptions
+                {
+                    WriteIndented = true
+                }
+            );
+
+            await File.WriteAllTextAsync( _filepath, json );
+
+            return book;
         }
 
         public Task<Book?> UpdateAsync(Book book)
