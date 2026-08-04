@@ -69,9 +69,34 @@ namespace LibraryManagementAPI.Repositories
             return book;
         }
 
-        public Task<Book?> UpdateAsync(Book book)
+        public async Task<Book?> UpdateAsync(Book book)
         {
-            throw new NotImplementedException();
+            List<Book> books = await GetAllAsync();
+            
+            Book? existingBook = books.FirstOrDefault(b => b.Id == book.Id);
+            
+            if (existingBook is null)
+            {
+                return null;
+            }
+
+            existingBook.Title = book.Title;
+            existingBook.Author = book.Author;
+            existingBook.Genre = book.Genre;
+            existingBook.Stock = book.Stock;
+            existingBook.Available = book.Stock > 0;
+
+            string json = JsonSerializer.Serialize(
+                books,
+                new JsonSerializerOptions
+                {
+                    WriteIndented = true
+                }
+            );
+
+            await File.WriteAllTextAsync(_filepath, json );
+
+            return existingBook;
         }
 
         public Task<bool> DeleteAsync(int id)
