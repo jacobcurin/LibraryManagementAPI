@@ -99,9 +99,30 @@ namespace LibraryManagementAPI.Repositories
             return existingBook;
         }
 
-        public Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id)
         {
-            throw new NotImplementedException();
+            List<Book> books = await GetAllAsync();
+
+            Book? bookToDelete = books.FirstOrDefault(b => b.Id == id);
+
+            if (bookToDelete is null)
+            {
+                return false;
+            }
+
+            books.Remove(bookToDelete);
+
+            string json = JsonSerializer.Serialize(
+                books,
+                new JsonSerializerOptions
+                {
+                    WriteIndented = true
+                }
+            );
+
+            await File.WriteAllTextAsync(_filepath, json);
+
+            return true;
         }
     }
 }
